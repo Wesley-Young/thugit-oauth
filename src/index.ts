@@ -1,0 +1,61 @@
+/**
+ * Tsinghua Git 用户信息
+ */
+export interface TsinghuaGitUserInfo {
+    /** 真实姓名 */
+    realName: string;
+    /** 用户名 */
+    username: string;
+    /** 学号 */
+    studentId: string;
+    /** 邮箱地址 */
+    email: string;
+}
+
+/**
+ * 获取 Tsinghua Git 的 OAuth 访问令牌
+ * @param oauthAppId 在 Tsinghua Git 上注册的 OAuth 应用的 ID
+ * @param oauthAppSecret 在 Tsinghua Git 上注册的 OAuth 应用的密钥
+ * @param authorizationCode 从 Tsinghua Git 获取的授权码
+ * @param redirectUri 在 Tsinghua Git 上注册的 OAuth 应用的重定向 URI
+ */
+export async function getOauthAccessToken(
+    oauthAppId: string,
+    oauthAppSecret: string,
+    authorizationCode: string,
+    redirectUri: string
+): Promise<string> {
+    const data = await fetch('https://git.tsinghua.edu.cn/oauth/token', {
+        method: 'post',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            client_id: oauthAppId,
+            client_secret: oauthAppSecret,
+            code: authorizationCode,
+            grant_type: 'authorization_code',
+            redirect_uri: redirectUri,
+        }).toString(),
+    }).then((res) => res.json());
+    return data.access_token;
+}
+
+/**
+ * 获取 Tsinghua Git 用户信息
+ * @param oauthToken
+ * @returns 用户的真实姓名、用户名、学号和邮箱地址
+ */
+export async function getUserInfo(oauthToken: string): Promise<TsinghuaGitUserInfo> {
+    const userInfo = await fetch('https://git.tsinghua.edu.cn/api/v4/user', {
+        headers: {
+            Authorization: `Bearer ${oauthToken}`,
+        },
+    }).then((res) => res.json());
+    return {
+        realName: userInfo.name,
+        username: userInfo.username,
+        studentId: userInfo.identities[0].extern_uid,
+        email: userInfo.email,
+    };
+}
