@@ -16,12 +16,21 @@ const accessToken = await getOauthAccessToken({
   oauthAppSecret,
   authorizationCode,
   redirectUri,
+  signal, // 可选
+  timeoutMs: 5000, // 可选，默认值 10000
 });
 ```
 
 在获取到访问令牌后，就可以使用它来获取用户信息了：
 
 ```typescript
-const userInfo = await getUserInfoByToken(accessToken);
+const userInfo = await getUserInfoByToken(accessToken, {
+  signal,
+  timeoutMs: 5000,
+}); // 第二个参数是可选的
 console.log(userInfo);
 ```
+
+请求默认会在 10 秒后超时；将 `timeoutMs` 设为 `0` 可以禁用超时。非成功 HTTP 响应会抛出
+`TsinghuaGitHttpError`，其中包含状态码和响应内容；超时会抛出 `TsinghuaGitTimeoutError`。传入的
+`AbortSignal` 被中止时，请求会以原始中止原因失败。
