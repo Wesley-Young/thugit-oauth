@@ -1,3 +1,23 @@
+import { array, minLength, object, parse, pipe, string } from 'valibot';
+
+const oauthAccessTokenResponseSchema = object({
+  access_token: string(),
+});
+
+const userInfoResponseSchema = object({
+  name: string(),
+  username: string(),
+  identities: pipe(
+    array(
+      object({
+        extern_uid: string(),
+      }),
+    ),
+    minLength(1),
+  ),
+  email: string(),
+});
+
 /**
  * Tsinghua Git 用户信息
  */
@@ -25,20 +45,22 @@ export async function getOauthAccessToken(
   authorizationCode: string,
   redirectUri: string,
 ): Promise<string> {
-  const data = await fetch('https://git.tsinghua.edu.cn/oauth/token', {
-    method: 'post',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      client_id: oauthAppId,
-      client_secret: oauthAppSecret
-      ,
-      code: authorizationCode,
-      grant_type: 'authorization_code',
-      redirect_uri: redirectUri,
-    }).toString(),
-  }).then((res) => res.json());
+  const data = parse(
+    oauthAccessTokenResponseSchema,
+    await fetch('https://git.tsinghua.edu.cn/oauth/token', {
+      method: 'post',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        client_id: oauthAppId,
+        client_secret: oauthAppSecret,
+        code: authorizationCode,
+        grant_type: 'authorization_code',
+        redirect_uri: redirectUri,
+      }).toString(),
+    }).then((res) => res.json()),
+  );
   return data.access_token;
 }
 
@@ -48,11 +70,14 @@ export async function getOauthAccessToken(
  * @returns 用户的真实姓名、用户名、学号和邮箱地址
  */
 export async function getUserInfo(oauthToken: string): Promise<TsinghuaGitUserInfo> {
-  const userInfo = await fetch('https://git.tsinghua.edu.cn/api/v4/user', {
-    headers: {
-      Authorization: `Bearer ${oauthToken}`,
-    },
-  }).then((res) => res.json());
+  const userInfo = parse(
+    userInfoResponseSchema,
+    await fetch('https://git.tsinghua.edu.cn/api/v4/user', {
+      headers: {
+        Authorization: `Bearer ${oauthToken}`,
+      },
+    }).then((res) => res.json()),
+  );
   return {
     realName: userInfo.name,
     username: userInfo.username,
