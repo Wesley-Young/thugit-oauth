@@ -2,6 +2,7 @@
   "name": "thugit-oauth",
   "version": "0.1.0",
   "description": "",
+  "type": "module",
   "main": "dist/index.mjs",
   "typings": "dist/index.d.mts",
   "files": [
@@ -9,14 +10,17 @@
   ],
   "scripts": {
     "build": "tsdown",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "prepack": "npm run build"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
-  "packageManager": "pnpm@10.32.0",
+  "packageManager": "pnpm@11.23.0",
   "devDependencies": {
-    "tsdown": "^0.21.1",
-    "typescript": "^5.9.3"
+    "@biomejs/biome": "^2.5.10",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.0.2"
   }
 }
