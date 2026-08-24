@@ -11,12 +11,17 @@
 在后端监听这一地址，然后从 URL Query Parameters 中获取 `code`，并使用它来获取访问令牌：
 
 ```typescript
-const accessToken = await getOauthAccessToken(oauthAppId, oauthAppSecret, authorizationCode, redirectUri);
+const accessToken = await getOauthAccessToken({
+  oauthAppId,
+  oauthAppSecret,
+  authorizationCode,
+  redirectUri,
+});
 ```
 
 在获取到访问令牌后，就可以使用它来获取用户信息了：
 
 ```typescript
-const userInfo = await getUserInfo(accessToken);
+const userInfo = await getUserInfoByToken(accessToken);
 console.log(userInfo);
 ```
